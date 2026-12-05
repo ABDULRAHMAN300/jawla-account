@@ -205,10 +205,13 @@ button:active{transform:scale(.98)}
 <div class="gate hide" id="gate"><div class="box stack">
  <div style="text-align:center"><span class="av" style="width:64px;height:64px;font-size:28px;margin:0 auto">ج</span><h1 dir="ltr" style="font-size:24px;margin-top:12px">Jawla accounts</h1><p class="note" style="margin-top:4px">سجّل الدخول بحساب جولة المفعّل لهذه الحسابات</p></div>
  <form class="card stack" id="authf">
+  <button type="button" class="btn ghost w" data-act="google" style="display:flex;align-items:center;justify-content:center;gap:10px"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="stroke:none"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h6a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.6-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.6 2.8C6.6 7.3 9.1 5.4 12 5.4z"/></svg><span>الدخول بحساب Google</span></button>
+  <p class="note" style="text-align:center">أو بالبريد الإلكتروني</p>
     <div class="fld"><label for="ae">البريد الإلكتروني</label><input id="ae" name="email" type="email" autocomplete="username" dir="ltr" required></div>
   <div class="fld"><label for="ap">كلمة المرور</label><input id="ap" name="password" type="password" autocomplete="current-password" dir="ltr" minlength="8" required></div>
   <p class="note" id="aerr" role="alert"></p>
   <button class="btn w" id="abtn">دخول</button>
+  <button type="button" class="btn ghost w" data-act="magic">أرسل لي رابط دخول على البريد</button>
   <button type="button" class="btn ghost w" data-act="forgot">نسيت كلمة المرور</button>
  </form>
  <div class="card stack hide" id="noadmin"><h2>حسابك غير مفعّل لهذه الحسابات</h2><p class="note">هذا الحساب لا يملك صلاحية الوصول. إن كنت صاحب المنصة فاطلب تفعيله، أو سجّل الدخول بحساب آخر.</p><p class="note num" id="myid" style="direction:ltr;text-align:left"></p><button class="btn w" data-act="recheck">إعادة التحقق</button><button class="btn ghost w" data-act="logout">تسجيل الخروج</button></div>
@@ -538,6 +541,8 @@ document.addEventListener('submit',async ev=>{if(ev.target.id!=='authf')return;e
  }catch(e){err.textContent='تعذّر الاتصال بالإنترنت'}b.disabled=false},true);
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='amode'){amode=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#abtn').textContent=amode==='up'?'إنشاء الحساب':'دخول';$('#ap').autocomplete=amode==='up'?'new-password':'current-password'}
+ else if(a==='google'){const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)$('#aerr').textContent=/fetch/i.test(r.error.message)?'تعذر الاتصال بالخادم، تأكد من الإنترنت':'تعذّر الدخول بـ Google: '+r.error.message}
+ else if(a==='magic'){const e=$('#ae').value.trim();if(!e){$('#aerr').textContent='اكتب بريدك أولًا';return}b.disabled=true;const r=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});b.disabled=false;$('#aerr').textContent=r.error?(/not found|signups? not allowed/i.test(r.error.message)?'هذا البريد غير مسجّل في جولة':'تعذّر الإرسال: '+r.error.message):'أرسلنا رابط الدخول إلى بريدك. افتحه من هذا الجهاز.'}
  else if(a==='forgot'){const e=$('#ae').value.trim();if(!e){$('#aerr').textContent='اكتب بريدك أولًا';return}const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});$('#aerr').textContent=r.error?'تعذّر الإرسال':'أرسلنا رابط تعيين كلمة المرور إلى بريدك'}
  else if(a==='logout'){await sb.auth.signOut();isAdmin=false;entered=false;if(chan){sb.removeChannel(chan);chan=null}try{localStorage.removeItem('jawla-acc-admin')}catch(e){}gate(true,false)}
  else if(a==='recheck'){entered=false;enter()}
