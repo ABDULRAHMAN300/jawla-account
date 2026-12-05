@@ -1,6 +1,6 @@
-// حسابات جولة: يحفظ ملفات التطبيق ليفتح دون إنترنت.
+// Jawla accounts: يحفظ ملفات التطبيق ليفتح دون إنترنت.
 // البيانات لا تمر من هنا: تُحفظ في الجهاز وتُزامن مع Supabase مباشرة دون تخزين مؤقت.
-const CACHE = 'jawla-acc-2026.12.05-1';
+const CACHE = 'jawla-acc-2026.12.05-2';
 const CORE = ['./','./index.html','./manifest.webmanifest','./icon.png','./apple-touch-icon.png','./vendor/supabase.js',
  './fonts/plex-ar-400.woff2','./fonts/plex-la-400.woff2','./fonts/plex-ar-600.woff2','./fonts/plex-la-600.woff2','./fonts/plex-ar-700.woff2','./fonts/plex-la-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
